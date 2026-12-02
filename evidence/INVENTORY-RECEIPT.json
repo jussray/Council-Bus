@@ -1,0 +1,11 @@
+{
+  "application": "Council-Bus",
+  "repository": "jussray/Council-Bus",
+  "commitSHA": "62ba2fca48ff9f57ab8f4d553f8d46017c9bc796",
+  "criterion": "Ecosystem onboarding inventory: repository inventoried at an exact head with root structure and component presence read from the portfolio audit matrix; staged export set generated from the house skill sources.",
+  "observedAt": "2026-12-02T14:03:25Z",
+  "evidenceHash": "0b9fbb56d3f8e11083957743184a074016ec163551f0750ebd47bc7dea52d193",
+  "evidenceSource": "Portfolio audit lane matrix (matrix.json) \u2014 GitHub connector readbacks at the named head; exact payload preserved in matrix.json",
+  "status": "VERIFIED",
+  "authorizationGranted": false
+}
