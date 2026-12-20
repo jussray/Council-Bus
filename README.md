@@ -2,7 +2,7 @@
 
 ## Current evidence snapshot — 2026-12-20
 
-**Current main:** `c05c0089d8b8c6499ec915779db84cbe086ce293`.
+**Application-code commit audited:** `c05c0089d8b8c6499ec915779db84cbe086ce293`. This README status addition is documentation-only.
 
 The exact-main `council-check` and CodeQL workflows passed. Cloudflare readback shows the `council-router` Worker version 14 serving 100% traffic, but its recorded source commit is `a6cd88197e511470001d54893235fa16c7d31308`, not current main. **Production runtime parity is therefore stale/unverified.** The last recorded deployment was 2026-11-23. Do not claim current-main provider execution from the older deployment or a historical receipt.
 
