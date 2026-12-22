@@ -30,17 +30,18 @@ function validateEvidence(items){
 const dbReady=env=>env.COUNCIL_DB&&typeof env.COUNCIL_DB.prepare==='function';
 const routerReady=env=>typeof env.COUNCIL_ROUTER?.fetch==='function';
 const PUBLIC_WORKFLOW_STATUSES=new Set(['queued','running','waiting','paused','complete','completed','errored','failed','terminated','expired','rejected','blocked']);
-const PUBLIC_PROVIDER_NAMES=new Set(['openai','anthropic','deepseek','meta','perplexity']);
+// A workflow response must retain the provider of its exact requested seat.
+const SEAT_PROVIDER_NAMES=Object.freeze({chatgpt:'openai',claude:'anthropic',deepseek:'deepseek',muse:'meta',perplexity:'perplexity'});
 const PUBLIC_FAILURE_REASONS=new Set(['transport_failure','invalid_response','unclassified']);
 function safeWorkflowStatus(result){
  const value=typeof result?.status==='string'?result.status:result?.state;
  return PUBLIC_WORKFLOW_STATUSES.has(value)?value:'unknown';
 }
 function safeWorkflowOutput(value,seat){
- if(!value||typeof value!=='object'||Array.isArray(value)||value.seat!==seat)return null;
+ if(!safeSeat(seat)||!value||typeof value!=='object'||Array.isArray(value)||value.seat!==seat)return null;
  if(value.state==='completed'){
   if(typeof value.content!=='string'||!value.content.trim()||value.content.length>48000||
-     !PUBLIC_PROVIDER_NAMES.has(value.provider))return null;
+     value.provider!==SEAT_PROVIDER_NAMES[seat])return null;
   return {state:'completed',content:value.content,provider:value.provider};
  }
  if(value.state==='blocked'){

@@ -228,3 +228,21 @@ test('malformed workflow completion cannot be displayed as a verified answer',as
  assert.equal(payload.output,null);
  assert.equal(JSON.stringify(payload).includes('CROSS_SEAT_CONTENT'),false);
 });
+
+test('completed workflow readback is bound to the provider of each requested seat',async()=>{
+ const providerBySeat={chatgpt:'openai',claude:'anthropic',deepseek:'deepseek',muse:'meta',perplexity:'perplexity'};
+ const e=env(),app=createFounderApi({authenticate:OK});
+ for(const [seat,provider] of Object.entries(providerBySeat)){
+  const id='council-'+seat+'-abcdef0123456789abcdef0123456789';
+  e.COUNCIL_DB.workflows.set(id,{id,owner_email:owner,seat,record_id:'fixture'});
+  const wrong=provider==='anthropic'?'meta':'anthropic';
+  e.COUNCIL_ROUTER.fetch=async()=>Response.json({status:'complete',output:{state:'completed',seat,content:'WRONG_PROVIDER_FIXTURE',provider:wrong}});
+  const bad=await (await app(makeReq('/api/workflows/'+id),e)).json();
+  assert.equal(bad.output,null,'provider mismatch must not display for '+seat);
+  assert.equal(JSON.stringify(bad).includes('WRONG_PROVIDER_FIXTURE'),false);
+  e.COUNCIL_ROUTER.fetch=async()=>Response.json({status:'complete',output:{state:'completed',seat,content:'Matched fixture',provider}});
+  const matched=await (await app(makeReq('/api/workflows/'+id),e)).json();
+  assert.deepEqual(matched.output,{state:'completed',content:'Matched fixture',provider});
+  assert.equal(matched.authority.grantsExecutionAuthority,false);
+ }
+});
